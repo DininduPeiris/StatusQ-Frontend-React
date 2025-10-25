@@ -1,0 +1,141 @@
+import { AnimatePresence, m } from "framer-motion";
+import isString from "lodash/isString";
+import PropTypes from "prop-types";
+// @mui
+import {
+  Button,
+  IconButton,
+  List,
+  ListItem,
+  ListItemText,
+  Stack,
+} from "@mui/material";
+import { alpha } from "@mui/material/styles";
+// utils
+import { fData } from "../../../utils/formatNumber";
+
+// ----------------------------------------------------------------------
+
+const getFileData = (file) => {
+  if (typeof file === "string") {
+    return {
+      key: file,
+    };
+  }
+  return {
+    key: file.name,
+    name: file.name,
+    size: file.size,
+    preview: file.preview,
+  };
+};
+
+// ----------------------------------------------------------------------
+
+MultiFilePreview.propTypes = {
+  files: PropTypes.array,
+  showPreview: PropTypes.bool,
+  onRemove: PropTypes.func,
+  onRemoveAll: PropTypes.func,
+};
+
+export default function MultiFilePreview({
+  showPreview = false,
+  files,
+  onRemove,
+  onRemoveAll,
+}) {
+  const hasFile = files.length > 0;
+
+  return (
+    <>
+      <List disablePadding sx={{ ...(hasFile && { my: 3 }) }}>
+        <AnimatePresence>
+          {files.map((file) => {
+            const { key, name, size, preview } = getFileData(file);
+
+            if (showPreview) {
+              return (
+                <ListItem
+                  key={key}
+                  component={m.div}
+                  sx={{
+                    p: 0,
+                    m: 0.5,
+                    width: 80,
+                    height: 80,
+                    borderRadius: 1.25,
+                    overflow: "hidden",
+                    position: "relative",
+                    display: "inline-flex",
+                    border: (theme) => `solid 1px ${theme.palette.divider}`,
+                  }}
+                >
+                  Image
+                  <IconButton
+                    size="small"
+                    onClick={() => onRemove(file)}
+                    sx={{
+                      top: 6,
+                      p: "2px",
+                      right: 6,
+                      position: "absolute",
+                      color: "common.white",
+                      bgcolor: (theme) => alpha(theme.palette.grey[900], 0.72),
+                      "&:hover": {
+                        bgcolor: (theme) =>
+                          alpha(theme.palette.grey[900], 0.48),
+                      },
+                    }}
+                  >
+                    Icon
+                  </IconButton>
+                </ListItem>
+              );
+            }
+
+            return (
+              <ListItem
+                key={key}
+                component={m.div}
+                sx={{
+                  my: 1,
+                  px: 2,
+                  py: 0.75,
+                  borderRadius: 0.75,
+                  border: (theme) => `solid 1px ${theme.palette.divider}`,
+                }}
+              >
+                Icon
+                <ListItemText
+                  primary={isString(file) ? file : name}
+                  secondary={isString(file) ? "" : fData(size || 0)}
+                  primaryTypographyProps={{ variant: "subtitle2" }}
+                  secondaryTypographyProps={{ variant: "caption" }}
+                />
+                <IconButton
+                  edge="end"
+                  size="small"
+                  onClick={() => onRemove(file)}
+                >
+                  Icon
+                </IconButton>
+              </ListItem>
+            );
+          })}
+        </AnimatePresence>
+      </List>
+
+      {hasFile && (
+        <Stack direction="row" justifyContent="flex-end" spacing={1.5}>
+          <Button color="inherit" size="small" onClick={onRemoveAll}>
+            Remove all
+          </Button>
+          <Button size="small" variant="contained">
+            Upload files
+          </Button>
+        </Stack>
+      )}
+    </>
+  );
+}
